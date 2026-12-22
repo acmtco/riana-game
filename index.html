@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f4c3db">
+  <meta name="format-detection" content="telephone=no">
+  <title>Риана и звёздочки</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Caveat:wght@500;700&display=swap&subset=cyrillic" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="screen"></canvas>
+    <div id="insetProbe" aria-hidden="true"></div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="pill" id="hudHearts"><span class="ico-heart"></span><span id="hudHeartsTxt">0/30</span></div>
+        <div class="pill hidden" id="hudStars"><span class="ico-star">★</span><span id="hudStarsTxt">0/5</span></div>
+      </div>
+      <div class="hud-right">
+        <button class="icon-btn sound-toggle" aria-label="Звук"><svg viewBox="0 0 24 24"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 8.5c1.2 1 1.8 2.2 1.8 3.5s-.6 2.5-1.8 3.5M18.5 6c2 1.6 3 3.6 3 6s-1 4.4-3 6"/><path class="cross" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+        <button class="icon-btn" id="btnPause" aria-label="Пауза"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Кнопки управления -->
+    <div id="controls" class="hidden">
+      <div class="ctl" data-k="left" aria-label="Влево"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="ctl" data-k="right" aria-label="Вправо"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+      <div class="ctl jump" data-k="jump" aria-label="Прыжок"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6" opacity=".45"/></svg></div>
+    </div>
+
+    <!-- Карточка уровня -->
+    <div id="levelCard" class="hidden">
+      <div class="lc-num" id="lcNum">Уровень 1</div>
+      <div class="lc-name" id="lcName"></div>
+      <div class="lc-hint" id="lcHint"></div>
+    </div>
+
+    <!-- Меню -->
+    <div id="menu" class="hidden">
+      <div class="menu-top">
+        <div class="menu-sub">подарок для тебя ♥</div>
+        <h1 id="title">Риана и звёздочки</h1>
+      </div>
+      <div class="menu-buttons" id="menuButtons"></div>
+      <button class="icon-btn sound-toggle corner" aria-label="Звук"><svg viewBox="0 0 24 24"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 8.5c1.2 1 1.8 2.2 1.8 3.5s-.6 2.5-1.8 3.5M18.5 6c2 1.6 3 3.6 3 6s-1 4.4-3 6"/><path class="cross" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+    </div>
+
+    <!-- Интро -->
+    <div id="story" class="hidden">
+      <div class="story-box" id="storyBox">
+        <p id="storyText"></p>
+        <div class="story-foot"><div class="dots" id="storyDots"></div><div class="tap-hint" id="storyHint">нажми, чтобы продолжить ›</div></div>
+      </div>
+    </div>
+
+    <!-- Диалог -->
+    <div id="dialog" class="hidden">
+      <div class="dialog-box" id="dialogBox">
+        <p id="dialogText"></p>
+        <div class="tap-hint">дальше ›</div>
+      </div>
+    </div>
+
+    <!-- Итоги уровня -->
+    <div id="results" class="hidden">
+      <div class="card">
+        <div class="card-hearts">♥ ♥ ♥</div>
+        <h2 id="resTitle"></h2>
+        <p class="big" id="resHearts"></p>
+        <p class="big hidden" id="resStars"></p>
+        <p class="note" id="resNote"></p>
+        <button id="resNext" class="btn primary">Дальше ♥</button>
+      </div>
+    </div>
+
+    <!-- Пауза -->
+    <div id="pause" class="hidden">
+      <div class="card">
+        <h2>Пауза</h2>
+        <button class="btn primary" id="pauseResume">Продолжить</button>
+        <button class="btn" id="pauseSound">Звук: включён</button>
+        <button class="btn" id="pauseRespawn">Вернуться на точку</button>
+        <button class="btn" id="pauseRestart">Начать уровень заново</button>
+        <button class="btn" id="pauseMenu">В меню</button>
+      </div>
+    </div>
+
+    <!-- Письмо -->
+    <div id="letter" class="hidden">
+      <div class="letter-card scrollable" id="letterCard">
+        <div id="letterText"></div>
+        <div class="letter-actions hidden" id="letterActions">
+          <button class="btn primary" id="btnReplay">Сыграть ещё раз</button>
+          <button class="btn ghost" id="btnLetterMenu">В меню</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fade"></div>
+    <div id="loading">загружаю звёздочки…</div>
+  </div>
+
+  <script src="js/config.js?v=1"></script>
+  <script src="js/telegram.js?v=1"></script>
+  <script src="js/audio.js?v=1"></script>
+  <script src="js/input.js?v=1"></script>
+  <script src="js/physics.js?v=1"></script>
+  <script src="js/levels.js?v=1"></script>
+  <script src="js/art.js?v=1"></script>
+  <script src="js/game.js?v=1"></script>
+</body>
+</html>
